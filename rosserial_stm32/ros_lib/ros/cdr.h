@@ -75,6 +75,10 @@ int deserialize_encapsulation(ucdrBuffer* buffer)
     //uint8_t option_align {static_cast<uint8_t>(options_[1] & 0x3u)};
     //printf("Option align = 0x%02x\n", option_align);
 
+    // La alineación CDR cuenta desde el final de la encapsulación (como Fast-CDR en ROS 2),
+    // no desde el inicio del buffer: sin esto los double llevan 4 bytes de relleno de más.
+    buffer->offset = buffer->origin;
+
     return 4;
 }
 
@@ -107,7 +111,8 @@ int serialize_encapsulation(ucdrBuffer* buffer)
         size_encapsulation += 2;
     }
 
-    //reset_alignment();
+    // reset_alignment(): ver deserialize_encapsulation.
+    buffer->offset = buffer->origin;
     //encapsulation_serialized_ = true;
     //return *this;
     return size_encapsulation;
